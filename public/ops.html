@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NDR Rescue console</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/ops.css">
+  <script type="module" src="/js/ops/main.js"></script>
+</head>
+<body>
+  <form id="login" class="login" hidden>
+    <h1>NDR Rescue</h1>
+    <p>Sign in to the operations console.</p>
+    <label>Username <input name="username" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <p id="login-error" class="error" role="alert"></p>
+    <button class="primary">Sign in</button>
+  </form>
+
+  <div id="console" class="console" hidden>
+    <header class="topbar">
+      <h1>NDR Rescue</h1>
+      <span id="connection" role="status"></span>
+      <button id="logout">Sign out</button>
+    </header>
+
+    <dl id="metrics" class="metrics"></dl>
+
+    <main class="panes">
+      <section class="list-pane" aria-label="Conversations">
+        <form id="filters" class="filters">
+          <input name="q" type="search" placeholder="AWB or name" aria-label="Search AWB or customer">
+          <select name="status" aria-label="Status"></select>
+          <select name="reason" aria-label="Failure reason"></select>
+          <select name="language" aria-label="Language"></select>
+        </form>
+        <div id="list" class="list"></div>
+        <div class="pager">
+          <button id="previous">Previous</button>
+          <span id="page-label"></span>
+          <button id="next">Next</button>
+        </div>
+      </section>
+
+      <div id="nothing-selected" class="nothing-selected"></div>
+
+      <section id="chat-pane" class="chat-pane" aria-label="Conversation" hidden>
+        <header class="chat-header">
+          <a class="back" href="#">Back</a>
+          <div class="who">
+            <h2 id="customer-name"></h2>
+            <p id="customer-line" class="muted"></p>
+          </div>
+          <button id="takeover"></button>
+        </header>
+        <div id="messages" class="messages"></div>
+        <p id="chat-note" class="chat-note" role="status"></p>
+        <form id="composer" class="composer">
+          <textarea name="text" rows="2" maxlength="1000" aria-label="Message to customer" required></textarea>
+          <button id="send" class="primary">Send</button>
+        </form>
+      </section>
+
+      <aside id="side-pane" class="side-pane" hidden>
+        <h2>Shipment</h2>
+        <dl id="shipment" class="facts"></dl>
+        <a id="chat-link" target="_blank" rel="noopener">Open customer chat</a>
+        <h2>Timeline</h2>
+        <ol id="timeline" class="timeline"></ol>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>

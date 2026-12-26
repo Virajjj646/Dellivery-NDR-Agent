@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Delivery chat</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/chat.css">
+  <script type="module" src="/js/chat.js"></script>
+</head>
+<body>
+  <main class="phone">
+    <header class="chat-top">
+      <div id="avatar" class="avatar" aria-hidden="true"></div>
+      <div>
+        <h1 id="brand">Delivery chat</h1>
+        <p id="shipment"></p>
+      </div>
+    </header>
+    <div id="messages" class="messages" role="log" aria-label="Messages"></div>
+    <p id="notice" class="notice" role="status"></p>
+    <form id="composer" class="composer">
+      <input name="text" maxlength="1000" autocomplete="off" placeholder="Type a message" aria-label="Type a message" required>
+      <button name="send" aria-label="Send">➤</button>
+    </form>
+  </main>
+</body>
+</html>

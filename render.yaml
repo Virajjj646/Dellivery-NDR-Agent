@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: ndr-rescue
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: EVAL_HOOKS_ENABLED
+        value: "true"
+      - key: SESSION_SECRET
+        generateValue: true
+      # sync: false means Render asks for the value, so no secret is in this file.
+      - { key: DATABASE_URL, sync: false }
+      - { key: PUBLIC_URL, sync: false }
+      - { key: TMS_API_KEY, sync: false }
+      - { key: OPS_USERNAME, sync: false }
+      - { key: OPS_PASSWORD, sync: false }
+      - { key: GROQ_API_KEY, sync: false }
