@@ -147,3 +147,20 @@ test("a return is never followed by a re-attempt, or the other way round", async
     assert.equal((await send(c, "yes")).action, null);
   }
 });
+
+test("the reminder asks the question that is still open, in the customer's language", async () => {
+  const silent = start({ reason_code: "CUSTOMER_REFUSED" });
+  assert.match(reminderMessage(silent, NOW).text, /deliver it again, or return it/);
+  const noSlot = start({ reason_code: "CUSTOMER_REFUSED", language: "hi" });
+  await send(noSlot, "come tomorrow");
+  assert.match(reminderMessage(noSlot, NOW).text, /What time suits you on Wednesday 23 December/);
+  const noPincode = start({ reason_code: "ADDRESS_ISSUE" });
+  await send(noPincode, "Flat 5, Lake View, near Big Bazaar, pincode 40002");
+  assert.match(reminderMessage(noPincode, NOW).text, /6-digit pincode/);
+});
+
+test("a bare number is a day when we asked for a day, and a time when we asked for a time", async () => {
+  const c = start();
+  assert.match((await send(c, "24")).replies[0], /What time suits you on Thursday 24 December/);
+  assert.match((await send(c, "5")).replies[0], /Thursday 24 December, evening/);
+});

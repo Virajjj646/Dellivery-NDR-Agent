@@ -1,4 +1,5 @@
 import { query, transaction, addEvent } from './db.js';
+import { config } from './config.js';
 import { HttpError } from './errors.js';
 import { createTmsClient } from './tms/client.js';
 import { enqueueWrite, processWrite } from './tms/writeback.js';
@@ -210,10 +211,17 @@ export function retryWrite(write) {
 
 // ---------- Silence ----------
 
+// True when nothing has happened for the whole reminder period. The job makes its list first and works
+// through it slowly, so we check again here, inside the lock: the customer may have replied since.
+function isSilent(conversation) {
+  const lastContact = Math.max(conversation.contacted_at, conversation.last_customer_at, conversation.reminded_at);
+  return Date.now() - lastContact >= config.reminderAfterMinutes * 60_000;
+}
+
 export function sendReminder(conversationId) {
   return withLock(conversationId, async () => {
     const conversation = await getConversation(conversationId);
-    if (conversation.status !== 'active' || conversation.reminded_at) return;
+    if (conversation.status !== 'active' || conversation.reminded_at || !isSilent(conversation)) return;
     const reminder = agent.reminderMessage(withoutPhone(conversation), new Date());
     await transaction(async (run) => {
       await saveMessage(run, conversationId, 'agent', reminder.text);
@@ -225,10 +233,10 @@ export function sendReminder(conversationId) {
 
 export function handToOps(conversationId, reason) {
   return withLock(conversationId, async () => {
-    const { rows } = await query(
-      `update conversations set status = 'needs_human', updated_at = now()
-       where id = $1 and status = 'active' returning id`, [conversationId]);
-    if (rows[0]) await addEvent(conversationId, 'handed_to_ops', reason);
+    const conversation = await getConversation(conversationId);
+    if (conversation.status !== 'active' || !isSilent(conversation)) return;
+    await query(`update conversations set status = 'needs_human', updated_at = now() where id = $1`, [conversationId]);
+    await addEvent(conversationId, 'handed_to_ops', reason);
   });
 }
 

@@ -1,6 +1,6 @@
 // The only agent file the server uses. Plain data in, plain data out: no database and no TMS here.
 import { understand, foundSomething, isOptOut } from "./understand.js";
-import { decide, decideAfterWrite, newState } from "./decide.js";
+import { decide, decideAfterWrite, newState, askedFor, openQuestion } from "./decide.js";
 import { say, greeting } from "./templates.js";
 import { detectLanguage } from "./words.js";
 import { maskText, isSafeForLlm } from "./mask.js";
@@ -19,14 +19,14 @@ export function openingMessage(conversation, now) {
 // Sent once. The server decides when, and hands the chat to ops if there is still no reply.
 export function reminderMessage(conversation, now) {
   const { state, language } = conversation;
-  const question = state.proposal ? `confirm_${state.proposal.type}` : `ask_${conversation.reason_code}`;
+  const question = openQuestion(state, conversation.reason_code);
   return { text: speak(["reminder", question, "stop_hint"], { conversation, state, language, now }) };
 }
 
 export async function handleMessage({ conversation, text, now, checkPincode, askLlm: ask = askLlm }) {
   const state = conversation.state ?? newState();
   const language = allowedLanguage(detectLanguage(text, conversation.language), conversation.brand);
-  let facts = understand(text, { expect: state.expect, now });
+  let facts = understand(text, { expect: state.expect, asked: askedFor(state, conversation.reason_code), now });
   let llmCalls = [];
 
   if (!foundSomething(facts) && !state.expect && isSafeForLlm(text)) {

@@ -12,7 +12,7 @@ export function isOptOut(text) {
   });
 }
 
-export function understand(text, { expect, now }) {
+export function understand(text, { expect, asked, now }) {
   const address = readAddress(text, isOnlyAnAnswer(text, now) ? expect : null);
   const words = w.remove(w.normalise(address.rest), w.IGNORE);
   const withoutMoney = w.remove(words, w.DISCOUNT); // so "paisa wapas" is not read as "wapas" (return)
@@ -26,7 +26,7 @@ export function understand(text, { expect, now }) {
     yes: w.has(withoutMoney, w.YES) || /👍|👌|✅/u.test(text),
     no: w.has(withoutMoney, w.NO),
     address: pickAddress(address),
-    ...readDayAndSlot(address.rest, now), // date and slot
+    ...readDayAndSlot(address.rest, now, asked), // date and slot
     ...readIntent(withoutMoney),
   };
 }

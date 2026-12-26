@@ -6,6 +6,7 @@ import { startFakeTms } from './fake-tms.js';
 import { createApp } from '../src/app.js';
 import { query } from '../src/db.js';
 import { contactNewCustomers, followUpSilence, ingestNdrs } from '../src/jobs.js';
+import { handToOps, sendReminder } from '../src/conversations.js';
 import { enqueueWrite } from '../src/tms/writeback.js';
 
 const ndrs = []; // what the fake TMS serves
@@ -198,4 +199,18 @@ test('polling is repeatable, and silence gets one reminder and then the ops desk
   await followUpSilence();
   assert.equal((await find()).status, 'needs_human');
   assert.equal((await query('select 1 from messages where conversation_id = $1', [id])).rows.length, 2);
+});
+
+test('no reminder and no hand-over if the customer replied after the job made its list', async () => {
+  const { awb } = addNdr();
+  const { body } = await start(awb);
+  const id = body.conversation_id;
+  await query(`update conversations set contacted_at = now() - interval '2 hours' where id = $1`, [id]);
+  await say(id, 'Hello'); // the job has already picked this chat as silent
+  const count = async () => (await query('select 1 from messages where conversation_id = $1', [id])).rows.length;
+  const before = await count();
+  await sendReminder(id);
+  await handToOps(id, 'No reply after one reminder');
+  assert.equal(await count(), before);
+  assert.equal((await query('select status from conversations where id = $1', [id])).rows[0].status, 'active');
 });

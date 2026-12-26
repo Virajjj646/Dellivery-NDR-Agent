@@ -19,6 +19,22 @@ export function newState() {
   };
 }
 
+// What our last question was about, so that a bare "29" is read as a day and a bare "5" as a time.
+export function askedFor(state, reasonCode) {
+  const topic = state.topic ?? (reasonCode === "ADDRESS_ISSUE" ? "address" : "deliver");
+  if (topic === "address" || state.expect) return null;
+  return state.date ? "slot" : "day";
+}
+
+// The question the customer has not answered yet, for the reminder.
+export function openQuestion(state, reasonCode) {
+  if (state.proposal) return `confirm_${state.proposal.type}`;
+  if (state.expect) return `ask_${state.expect}`;
+  if (state.topic === "deliver") return state.date ? "ask_slot" : "ask_day";
+  if (state.topic === "address") return state.address.line1 ? "ask_correction" : "ask_address";
+  return `ask_${reasonCode}`;
+}
+
 // facts come from understand() or the LLM. pincode is { serviceable, city } or null. Order matters: first match wins.
 export function decide({ conversation, state: old, facts, pincode, now }) {
   const state = { ...structuredClone(old), expect: null }; // the question we asked has now been answered
