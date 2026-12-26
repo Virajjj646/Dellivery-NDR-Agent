@@ -8,6 +8,7 @@ export const config = {
 
   tmsBaseUrl: env.TMS_BASE_URL || 'https://d2fx6o52qv8n2b.cloudfront.net',
   tmsApiKey: env.TMS_API_KEY || '',
+  demoMode: env.DEMO_MODE === 'true', // simulated customers instead of the full NDR feed
   evalHooksEnabled: env.EVAL_HOOKS_ENABLED === 'true',
 
   opsUsername: env.OPS_USERNAME || '',

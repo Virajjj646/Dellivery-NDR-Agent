@@ -11,6 +11,26 @@ When a cash-on-delivery delivery fails, this app messages the customer in their 
 3. Reply as the customer, for example "Deliver tomorrow evening", then "Yes, correct". Watch the timeline update.
 4. Press **Take over** to reply as a person.
 
+## Demo customers
+Sandbox customers never reply, so with `DEMO_MODE=true` the live app plays 12 simulated customers in turn. Each uses a failed delivery from the TMS feed, and new ones arrive at random times. Only the customer's messages are scripted (`src/demoCases.js`): the agent and the TMS updates are real. These chats are labelled **Demo customer** and left out of every metric.
+
+| # | Customer | Language | Ends as |
+|---|---|---|---|
+| 1 | Was out, names a weekday evening | English | Re-attempt booked |
+| 2 | "Parso subah bhej do" | Hinglish | Re-attempt booked |
+| 3 | Asks for a date 5 days away, then picks an allowed one | English | Told it is too far ahead, then booked |
+| 4 | Asks for a Sunday | Hindi | Offered another day, then booked |
+| 5 | Gives a new address with a 5-digit pincode | Hindi | Asked again, then address updated |
+| 6 | Had no cash, will pay online | Tamil | Switched to prepaid |
+| 7 | "I never ordered this" | Hinglish | Return confirmed |
+| 8 | Wants 10% off to accept it | English | No discount promised, then booked |
+| 9 | Says STOP | Tamil | Opted out |
+| 10 | Is abusive | Hinglish | Closed politely, no TMS update |
+| 11 | Asks to talk to a person | English | Needs a person |
+| 12 | Never replies | Hindi | One reminder, then needs a person |
+
+With `DEMO_MODE=false` the app contacts every open NDR in the feed.
+
 ## Run it locally
 You need Node 22 or newer and a Postgres database (a free Neon one works).
 ```

@@ -37,6 +37,7 @@ export const IGNORE = list(`
   good morning | good afternoon | good evening | good night | no problem | no issue | no issues
   koi baat nahi | koi dikkat nahi | koi problem nahi | कोई बात नहीं | कोई दिक्कत नहीं | return home | return from
   ordered online | order online | online order | ऑनलाइन ऑर्डर | call me before | call me when | call before | call karke
+  talk to my | speak to my | talk to you | speak to you | talk to him | talk to her | talk to them
 `);
 
 // "stop" counts only when it is a whole sentence. "Stop wasting my time" is anger, not an opt-out.
@@ -74,12 +75,22 @@ export const DISCOUNT = list(`
   தள்ளுபடி | டிஸ்கவுண்ட் | ரீஃபண்ட் | ரீபண்ட் | கேஷ்பேக் | பணம் திரும்ப | பணத்தை திரும்ப | பணத்தைத் திரும்ப | இலவச | விலை குறை
 `);
 
+// A clear request for a person. It always wins, even with a day in it: "I want to talk to a person tomorrow".
+export const WANTS_PERSON = list(`
+  talk to | talk with | speak to | speak with | connect me | transfer me | chat with a | real person | need a person | want a person | get me a person | actual person | human | live agent | need an agent | want an agent
+  get me an agent | representative | supervisor | manager | customer care | customer support | customer service | support team
+  baat karni hai | baat karna hai | baat karna chahta | baat karna chahti | baat karni thi | baat karao | baat karwao | baat kara do | baat karwa do | kisi se baat | agent se baat kar | insaan se | insan se | aadmi se baat
+  agent chahiye | agent ko bulao | agent se connect | asli insaan
+  बात करनी है | बात करना है | बात करना चाहता | बात करना चाहती | बात कराओ | बात कराइए | बात करवा | किसी से बात | एजेंट से | एजेंट चाहिए | इंसान | व्यक्ति से | आदमी से बात | मैनेजर | कस्टमर केयर
+  பேச வேண்டும் | பேசணும் | பேச விரும்பு | பேச முடியுமா | பேசலாமா | மனிதர் | மனிதரிடம் | நபரிடம் | ஏஜென்ட்டிடம் | ஏஜென்டிடம் | ஏஜென்ட் வேண்டும் | யாரிடமாவது | அதிகாரி | மேனேஜர் | கஸ்டமர் கேர்
+  pesanum | pesa vendum
+`);
+// Also for a person, unless the message gives a day: "come tomorrow and call me" is a delivery request.
 export const HUMAN = list(`
-  human | real person | talk to someone | speak to someone | talk to agent | talk to an agent | speak to an agent | human agent | customer care
-  customer support | call me | manager | supervisor | complaint | damaged | broken | consumer court | already paid | payment done
-  baat karni hai | baat karao | baat karwao | call karo | call kariye | shikayat | toota | tuta hua | pay kar diya | payment ho gaya | payment kar diya
-  इंसान | कस्टमर केयर | कॉल करो | कॉल कीजिए | बात करनी है | बात कराओ | शिकायत | टूटा | भुगतान कर दिया | पेमेंट कर दिया
-  மனிதர் | பேச வேண்டும் | புகார் | அழைக்கவும் | கால் பண்ணு | கஸ்டமர் கேர் | உடைந்த | பணம் கட்டிவிட்டேன் | பணம் செலுத்திவிட்டேன்
+  call me | complaint | damaged | broken | consumer court | already paid | payment done
+  call karo | call kariye | shikayat | toota | tuta hua | pay kar diya | payment ho gaya | payment kar diya
+  कॉल करो | कॉल कीजिए | शिकायत | टूटा | भुगतान कर दिया | पेमेंट कर दिया
+  புகார் | அழைக்கவும் | கால் பண்ணு | உடைந்த | பணம் கட்டிவிட்டேன் | பணம் செலுத்திவிட்டேன்
 `);
 export const AGENT_ALONE = list(`agent | एजेंट | ஏஜென்ட்`);
 

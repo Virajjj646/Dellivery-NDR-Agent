@@ -10,6 +10,8 @@ services:
     envVars:
       - key: EVAL_HOOKS_ENABLED
         value: "true"
+      - key: DEMO_MODE
+        value: "true"
       - key: SESSION_SECRET
         generateValue: true
       # sync: false means Render asks for the value, so no secret is in this file.

@@ -1,6 +1,6 @@
 // The open conversation: messages, human takeover, shipment facts and timeline.
 import { api, el, draw, drawMessages, emptyState, formatTime, showSkeleton } from '../shared.js';
-import { STATUS, REASON, LANGUAGE, OUTCOME, EVENT, label } from './labels.js';
+import { STATUS, REASON, LANGUAGE, OUTCOME, EVENT, demoLabel, label } from './labels.js';
 
 const find = (id) => document.getElementById(id);
 const composer = find('composer');
@@ -99,7 +99,8 @@ function show({ conversation, messages, timeline }) {
 
 function showHeader(c) {
   find('customer-name').textContent = c.customer_name;
-  find('customer-line').textContent = `${label(STATUS, c.status)} · ${label(LANGUAGE, c.language)}`;
+  find('customer-line').replaceChildren(
+    ...demoLabel(c), ` ${label(STATUS, c.status)} · ${label(LANGUAGE, c.language)}`);
   takeover.disabled = c.status === 'opted_out';
   takeover.textContent = c.status === 'human' ? 'Hand back to agent' : 'Take over';
   allowTyping(c.status === 'human');

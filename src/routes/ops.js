@@ -31,6 +31,7 @@ opsRoutes.get('/conversations', async (req, res) => {
   const count = await query(`select count(*)::int as total from conversations c ${where}`, filters);
   const { rows } = await query(
     `select c.id, c.awb, c.brand, c.customer_name, c.reason_code, c.language, c.status, c.outcome, c.updated_at,
+            c.demo_case is not null as is_demo,
             (select m.text from messages m where m.conversation_id = c.id order by m.id desc limit 1) as last_message
      from conversations c ${where}
      order by c.updated_at desc, c.id limit $5 offset $6`,
@@ -55,6 +56,7 @@ opsRoutes.get('/conversations/:id', async (req, res) => {
       id: row.id, awb: row.awb, brand: row.brand, customer_name: row.customer_name,
       reason_code: row.reason_code, language: row.language, status: row.status, outcome: row.outcome,
       last_message: messages.at(-1)?.text ?? null, updated_at: row.updated_at,
+      is_demo: row.demo_case !== null,
       city: row.address.city ?? null, cod_amount: row.cod_amount === null ? null : Number(row.cod_amount),
       payment_mode: row.payment_mode, attempt_no: row.attempt_no, courier_remark: row.courier_remark,
       chat_url: `${config.publicUrl}/chat/${row.chat_token}`,

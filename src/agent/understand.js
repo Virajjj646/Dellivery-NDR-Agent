@@ -16,17 +16,19 @@ export function understand(text, { expect, asked, now }) {
   const address = readAddress(text, isOnlyAnAnswer(text, now) ? expect : null);
   const words = w.remove(w.normalise(address.rest), w.IGNORE);
   const withoutMoney = w.remove(words, w.DISCOUNT); // so "paisa wapas" is not read as "wapas" (return)
+  const wantsPerson = w.has(words, w.WANTS_PERSON) || (w.has(words, w.AGENT_ALONE) && !words.trim().includes(" ")); // we tell them to reply AGENT
+  const when = readDayAndSlot(address.rest, now, asked);
   return {
     opt_out: isOptOut(text),
     abuse: w.has(words, w.ABUSE),
     discount: w.has(words, w.DISCOUNT),
-    human: w.has(words, w.HUMAN) || w.AGENT_ALONE.includes(words),
+    human: wantsPerson || (w.has(words, w.HUMAN) && !when.date && !address.line1),
     info: w.has(words, w.INFO),
     thanks: w.has(words, w.THANKS),
     yes: w.has(withoutMoney, w.YES) || /👍|👌|✅/u.test(text),
     no: w.has(withoutMoney, w.NO),
     address: pickAddress(address),
-    ...readDayAndSlot(address.rest, now, asked), // date and slot
+    ...when, // date and slot
     ...readIntent(withoutMoney),
   };
 }
@@ -34,7 +36,7 @@ export function understand(text, { expect, asked, now }) {
 // We asked "which landmark?". Take the reply as the landmark unless the customer clearly said something else.
 function isOnlyAnAnswer(text, now) {
   const words = w.normalise(text);
-  const other = [w.STOP_PHRASES, w.HUMAN, w.ABUSE, w.DISCOUNT, w.INFO].some((phrases) => w.has(words, phrases));
+  const other = [w.STOP_PHRASES, w.WANTS_PERSON, w.HUMAN, w.ABUSE, w.DISCOUNT, w.INFO].some((phrases) => w.has(words, phrases));
   return !other && !readIntent(words).intent && !readDayAndSlot(text, now).date && !w.YES.includes(words);
 }
 

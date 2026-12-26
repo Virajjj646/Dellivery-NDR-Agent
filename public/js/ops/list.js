@@ -1,6 +1,6 @@
 // The conversation list on the left, with its filters and pages.
 import { api, el, draw, emptyState, formatTime, showSkeleton } from '../shared.js';
-import { STATUS, REASON, LANGUAGE, OUTCOME, label } from './labels.js';
+import { STATUS, REASON, LANGUAGE, OUTCOME, demoLabel, label } from './labels.js';
 
 const box = document.getElementById('list');
 const filters = document.getElementById('filters');
@@ -56,6 +56,7 @@ function row(item) {
     el('span', 'row-top', el('strong', '', item.customer_name), el('span', 'muted', formatTime(item.updated_at))),
     el('span', 'row-message', item.last_message || 'No messages yet'),
     el('span', 'row-bottom',
+      ...demoLabel(item),
       el('span', `badge ${item.status}`, label(STATUS, item.status)),
       el('span', 'muted', item.outcome ? label(OUTCOME, item.outcome) : label(REASON, item.reason_code)),
       el('span', 'muted', item.brand)),

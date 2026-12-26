@@ -35,6 +35,8 @@ create table if not exists conversations (
   updated_at       timestamptz not null default now(),
   unique (tms_account_id, ndr_id)      -- polling the same NDR twice cannot create two chats
 );
+-- Set only for simulated customers (1 to 12). Added later, so existing databases get it too.
+alter table conversations add column if not exists demo_case integer;
 create index if not exists conversations_updated on conversations (updated_at desc);
 
 create table if not exists messages (

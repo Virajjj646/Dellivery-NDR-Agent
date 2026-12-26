@@ -164,3 +164,11 @@ test("a bare number is a day when we asked for a day, and a time when we asked f
   assert.match((await send(c, "24")).replies[0], /What time suits you on Thursday 24 December/);
   assert.match((await send(c, "5")).replies[0], /Thursday 24 December, evening/);
 });
+
+test("asking for a person goes to ops in every language and is never read as wanting delivery", async () => {
+  for (const text of ["I want to talk to a person", "AGENT", "kisi se baat karni hai", "मुझे किसी से बात करनी है", "ஒருவரிடம் பேச வேண்டும்"]) {
+    const next = await send(start(), text);
+    assert.equal(next.status, "needs_human", text);
+    assert.equal(next.action, null);
+  }
+});

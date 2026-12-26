@@ -45,7 +45,7 @@ export function decide({ conversation, state: old, facts, pincode, now }) {
 
   const useful = hasDetails(facts) || facts.intent || (state.proposal && facts.yes);
   if (facts.abuse && !useful) return closePolitely(step);
-  if (facts.human && !facts.date && !facts.address.line1) return handOver(step, "Customer asked for a person");
+  if (facts.human) return handOver(step, "Customer asked for a person");
   if (conversation.status === "closed" && !useful) return result(step, "closed", []);
   if (conversation.status === "needs_human" && !useful) return result(step, "needs_human", [...(facts.info ? ["info"] : []), "hand_over"]);
 

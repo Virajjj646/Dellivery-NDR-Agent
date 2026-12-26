@@ -2,6 +2,7 @@ import { config } from './config.js';
 import { query } from './db.js';
 import { createTmsClient } from './tms/client.js';
 import { listPendingWrites } from './tms/writeback.js';
+import { runDemo } from './demo.js';
 import { getAccountId, saveNdr, contactCustomer, retryWrite, sendReminder, handToOps } from './conversations.js';
 
 const MINUTE = 60_000;
@@ -36,8 +37,9 @@ async function tick() {
   running = true;
   lastRun = now;
   await runSafely('retry writes', retryPendingWrites);
+  if (config.demoMode) await runSafely('demo customers', () => runDemo(busy));
   await runSafely('follow up silence', followUpSilence);
-  if (config.tmsApiKey && now - lastIngest >= INGEST_EVERY) {
+  if (!config.demoMode && config.tmsApiKey && now - lastIngest >= INGEST_EVERY) {
     lastIngest = now;
     await runSafely('ingest', ingestNdrs);
   }

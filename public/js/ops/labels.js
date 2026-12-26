@@ -1,4 +1,5 @@
 // Turns the codes stored in the database into words for the screen.
+import { el } from '../shared.js';
 
 export const STATUS = {
   needs_human: 'Needs a person',
@@ -28,6 +29,7 @@ export const OUTCOME = {
 
 export const EVENT = {
   ndr_received: 'Delivery failed',
+  demo_customer: 'Simulated customer',
   contacted: 'Customer contacted',
   customer_replied: 'Customer replied',
   agent_replied: 'Agent replied',
@@ -44,6 +46,10 @@ export const EVENT = {
   opted_out: 'Customer opted out',
   closed: 'Conversation closed',
 };
+
+// The label that marks a simulated customer. Empty for a real one.
+export const demoLabel = (conversation) =>
+  (conversation.is_demo ? [el('span', 'badge demo', 'Demo customer')] : []);
 
 // An unknown code is shown as it is, so a new one is never hidden.
 export const label = (labels, code) => labels[code] || code || 'Not known';

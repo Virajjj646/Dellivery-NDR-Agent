@@ -6,7 +6,7 @@ showSkeleton(box, 6, 'tile');
 
 export async function loadMetrics() {
   draw(box, await api('/api/ops/metrics'), (m) => [
-    tile('Failed deliveries', m.total, 'in the pilot'),
+    tile('Failed deliveries', m.total, m.demo_count ? `excludes ${m.demo_count} demo` : 'in the pilot'),
     tile('Contacted', m.contacted, 'customers'),
     tile('Resolved', m.resolved, 'outcome saved'),
     tile('Rescued', m.contacted ? `${m.rescued_pct}%` : '–', `${m.rescued} of ${m.contacted} contacted`),

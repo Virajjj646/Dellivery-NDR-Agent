@@ -11,7 +11,7 @@
 .metrics { display: grid; grid-template-columns: repeat(6, 1fr); font-variant-numeric: tabular-nums; background: var(--card); border-bottom: 1px solid var(--line); }
 .tile { height: 92px; padding: 12px 16px; border-right: 1px solid var(--line); }
 .tile .value { font-size: 24px; font-weight: 650; line-height: 1.25; }
-.panes { flex: 1; min-height: 0; display: grid; grid-template-columns: 340px 1fr 290px; }
+.panes { flex: 1; min-height: 0; display: grid; grid-template-columns: 340px minmax(0, 1fr) 290px; }
 .panes > * { min-height: 0; background: var(--card); }
 .nothing-selected { grid-column: 2 / 4; display: grid; background: none; }
 
@@ -34,6 +34,7 @@
 .badge.needs_human { background: #fde3df; color: #8c1d13; }
 .badge.human { background: #fff0cc; color: #6b4700; }
 .badge.active { background: #dfe8fd; color: #173ea8; }
+.badge.demo { background: var(--ink); color: #fff; }
 .badge.resolved { background: #d9f2e1; color: #14532d; }
 .pager { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-top: 1px solid var(--line); }
 
@@ -55,7 +56,7 @@
 .bubble.customer { background: var(--card); align-self: flex-start; }
 .bubble.agent { background: #dfe8fd; align-self: flex-end; }
 .bubble.human { background: #fff0cc; align-self: flex-end; }
-.chat-note { min-height: 41px; padding: 10px 16px; border-top: 1px solid var(--line); color: var(--muted); }
+.chat-note { min-height: 42px; padding: 10px 16px; border-top: 1px solid var(--line); color: var(--muted); }
 .chat-note.error { color: var(--danger); }
 .chat-pane .composer { display: flex; gap: 8px; padding: 0 16px 12px; }
 .composer textarea { resize: none; }
@@ -75,8 +76,9 @@
 
 /* Tablets: the same three panes, narrower. */
 @media (max-width: 1100px) {
-  .panes { grid-template-columns: 260px 1fr 220px; }
+  .panes { grid-template-columns: 260px minmax(0, 1fr) 220px; }
   .tile { padding: 12px 10px; }
+  .chat-header button { min-width: 0; } /* leaves room for the status */
   .tile .value { font-size: 19px; }
   .facts > div { grid-template-columns: 1fr; gap: 0; }
 }

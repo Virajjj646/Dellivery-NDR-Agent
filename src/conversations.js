@@ -81,16 +81,17 @@ async function saveLlmCalls(run, conversationId, calls = []) {
 // ---------- Starting ----------
 
 // Store an NDR from the TMS. Seeing the same NDR again changes nothing. Returns the conversation id.
-export async function saveNdr(accountId, ndr) {
+// demoCase is set only for a simulated customer.
+export async function saveNdr(accountId, ndr, demoCase = null) {
   const inserted = await query(
     `insert into conversations (tms_account_id, ndr_id, awb, brand, reason_code, courier_remark, attempt_no,
-       attempted_at, payment_mode, cod_amount, customer_name, customer_phone, address, language)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+       attempted_at, payment_mode, cod_amount, customer_name, customer_phone, address, language, demo_case)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
      on conflict (tms_account_id, ndr_id) do nothing
      returning id`,
     [accountId, ndr.ndr_id, ndr.awb, ndr.brand, ndr.reason_code, ndr.courier_remark, ndr.attempt_no,
       ndr.attempted_at, ndr.payment_mode, ndr.cod_amount, ndr.customer?.name, ndr.customer?.phone,
-      JSON.stringify(ndr.address ?? {}), ndr.customer?.preferred_language ?? 'en']);
+      JSON.stringify(ndr.address ?? {}), ndr.customer?.preferred_language ?? 'en', demoCase]);
   if (inserted.rows[0]) {
     await addEvent(inserted.rows[0].id, 'ndr_received', `Delivery failed: ${ndr.reason_code}`);
     return inserted.rows[0].id;
@@ -116,8 +117,8 @@ export function contactCustomer(conversationId) {
   });
 }
 
-export async function startConversation(accountId, ndr) {
-  const id = await saveNdr(accountId, ndr);
+export async function startConversation(accountId, ndr, demoCase = null) {
+  const id = await saveNdr(accountId, ndr, demoCase);
   await contactCustomer(id);
   return { conversation: await getConversation(id), messages: await getMessages(id) };
 }
