@@ -2,11 +2,11 @@
 
 When a cash-on-delivery delivery fails, this app messages the customer in their language, agrees a fix, writes it to Dellivery's TMS, and lets the ops desk watch and take over.
 
-- **Live app:** TODO
+- **Live app:** https://dellivery-ndr-agent-t4oh.onrender.com (the first load can take about a minute if the free server was asleep)
 - **Design:** [ARCHITECTURE.md](ARCHITECTURE.md). **Scope and metrics:** [docs/discovery.md](docs/discovery.md)
 
 ## Try it
-1. Open `/ops` and sign in with the test login: TODO.
+1. Open `/ops` and sign in with the test login: username `ops`, password `rescue-demo-2026`. It only opens sandbox data.
 2. Open a conversation and follow its customer chat link in another tab.
 3. Reply as the customer, for example "Deliver tomorrow evening", then "Yes, correct". Watch the timeline update.
 4. Press **Take over** to reply as a person.
@@ -29,7 +29,25 @@ POST /api/eval/conversations/{id}/messages  {"text"}              -> {"messages"
 The second call answers after any TMS write has finished, or after about 25 seconds if the TMS stays down. In that case the write is kept and retried.
 
 ## Feature status
-TODO: fill in after testing the live link.
+Last checked on the live app and the real TMS sandbox on 26 December 2026, unless a row says otherwise.
+
+| Requirement | Status |
+|---|---|
+| M1 Discovery note | Done: [docs/discovery.md](docs/discovery.md) |
+| M2 TMS client: retries, rate limit, pagination, idempotent writes | Done. A lost TMS response is covered by automated tests |
+| M3 Agent: every failure reason, four languages, confirms before writing | Done. The one reminder is covered by automated tests |
+| M4 Write-back and timeline | Done: re-attempt, address, prepaid, return and opt-out |
+| M5 Ops console: list, filters, takeover, metrics | Done |
+| M6 Safety: masking, no refund or discount promises, STOP | Done |
+| G1 Evals on the 300 samples, and cost per rescue | Done: `node evals/run.js`. Cost is counted only when the LLM is used |
+| G2 Settings per brand | Done in code: `src/agent/brands.js`. There is no screen for it |
+| Bonus: pincode check, Hindi and Tamil script | Done |
+| Bonus: voice calls | Not built |
+
+**Known limits:** all chats are on a web page, not real WhatsApp. The TMS webhook route exists, but polling does the work and the webhook has not been tested with the real TMS. The free server sleeps after 15 idle minutes.
 
 ## AI usage log
-TODO: Viri to confirm. Draft: built with Claude (Claude Code). Claude proposed the design and drafted the code, tests and docs. Viri chose the stack and scope, and reviewed and approved each function before it was committed.
+| Tool | Used for |
+|---|---|
+| Claude (Claude Code) | Proposed the design and drafted the code, tests and docs |
+| Viri | Chose the stack and scope, and approved the code group by group before pushing it |
