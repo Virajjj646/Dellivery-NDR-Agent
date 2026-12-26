@@ -12,7 +12,7 @@ When a cash-on-delivery delivery fails, this app messages the customer in their 
 4. Press **Take over** to reply as a person.
 
 ## Demo customers
-Sandbox customers never reply, so with `DEMO_MODE=true` the live app plays 12 simulated customers in turn. Each uses a failed delivery from the TMS feed, and new ones arrive at random times. Only the customer's messages are scripted (`src/demoCases.js`): the agent and the TMS updates are real. These chats are labelled **Demo customer** and left out of every metric.
+Sandbox customers never reply, so with `DEMO_MODE=true` the live app plays 12 kinds of simulated customer in turn. Each uses a failed delivery from the TMS feed. The console fills up to 200 of them in small batches, then new ones arrive at random times. Only the customer's messages are scripted (`src/demoCases.js`): the agent and the TMS updates are real. These chats are labelled **Demo customer**, and the numbers at the top always show demo and real separately. The last two kinds come up less often, so the list isn't full of chats waiting for a person.
 
 | # | Customer | Language | Ends as |
 |---|---|---|---|

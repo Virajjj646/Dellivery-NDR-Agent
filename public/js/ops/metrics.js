@@ -6,17 +6,28 @@ showSkeleton(box, 6, 'tile');
 
 export async function loadMetrics() {
   draw(box, await api('/api/ops/metrics'), (m) => [
-    tile('Failed deliveries', m.total, m.demo_count ? `excludes ${m.demo_count} demo` : 'in the pilot'),
-    tile('Contacted', m.contacted, 'customers'),
-    tile('Resolved', m.resolved, 'outcome saved'),
-    tile('Rescued', m.contacted ? `${m.rescued_pct}%` : '–', `${m.rescued} of ${m.contacted} contacted`),
-    tile('Time to resolve', formatMinutes(m.median_resolve_minutes), 'median'),
-    tile('Cost per rescue', formatCost(m.cost_per_rescue_inr), 'AI usage only'),
+    tile('Failed deliveries', m, (group) => group.total, 'in the pilot'),
+    tile('Contacted', m, (group) => group.contacted, 'customers'),
+    tile('Resolved', m, (group) => group.resolved, 'outcome saved'),
+    tile('Rescued', m, formatRescued, `${m.rescued} of ${m.contacted} contacted`),
+    tile('Time to resolve', m, (group) => formatMinutes(group.median_resolve_minutes), 'median'),
+    tile('AI cost / rescue', m, (group) => formatCost(group.cost_per_rescue_inr), 'AI usage only'),
   ]);
 }
 
-function tile(name, value, note) {
-  return el('div', 'tile', el('dt', '', name), el('dd', 'value', value), el('dd', 'muted', note));
+// The big number covers every chat. With demo chats present, the small line
+// splits it into demo and real, so simulated results never pass as real ones.
+function tile(name, m, format, usualNote) {
+  const note = m.demo.total === 0 ? [usualNote] : [
+    el('span', 'part', `demo ${format(m.demo)} · `),
+    el('span', 'part', `real ${format(m.real)}`),
+  ];
+  return el('div', 'tile',
+    el('dt', '', name), el('dd', 'value', format(m)), el('dd', 'muted', ...note));
+}
+
+function formatRescued(group) {
+  return group.contacted ? `${group.rescued_pct}%` : '–';
 }
 
 function formatCost(rupees) {

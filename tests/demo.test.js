@@ -4,7 +4,7 @@ import { config } from '../src/config.js';
 import { query } from '../src/db.js';
 import { getMetrics } from '../src/metrics.js';
 import { DEMO_CASES } from '../src/demoCases.js';
-import { addDemoCustomer, sendNextLines } from '../src/demo.js';
+import { addDemoCustomers, caseFor, sendNextLines } from '../src/demo.js';
 import { startTestDatabase } from './test-database.js';
 import { startFakeTms } from './fake-tms.js';
 
@@ -36,7 +36,7 @@ for (const day of [28, 29, 30, 31, 32, 33, 34]) { // Monday 28 December to Sunda
     config.tmsApiKey = `demo-key-${day}`; // a new key each day, so the rate limit starts fresh
     await query('delete from events'); await query('delete from tms_writes');
     await query('delete from messages'); await query('delete from conversations');
-    for (let demoCase = 1; demoCase <= 12; demoCase++) await addDemoCustomer(demoCase);
+    await addDemoCustomers(0, 12);
     await query('update conversations set contacted_at = $1', [new Date()]);
     for (let turn = 0; turn < 4; turn++) await sendNextLines();
     mock.timers.reset();
@@ -44,7 +44,20 @@ for (const day of [28, 29, 30, 31, 32, 33, 34]) { // Monday 28 December to Sunda
     const { rows } = await query('select status, outcome, language from conversations order by demo_case');
     assert.deepEqual(rows.map((row) => `${row.status} ${row.outcome}`), EXPECTED);
     const metrics = await getMetrics();
-    assert.equal(metrics.total, 0, 'demo chats are not counted as real');
-    assert.equal(metrics.demo_count, 12);
+    assert.equal(metrics.real.total, 0, 'demo chats are not counted as real');
+    assert.equal(metrics.demo.total, 12);
   });
 }
+
+test('of the first 200 demo customers, only a few end up needing a person', () => {
+  const cases = Array.from({ length: 200 }, (_, position) => caseFor(position));
+  assert.equal(cases.filter((demoCase) => demoCase > 10).length, 12);
+  assert.equal(new Set(cases).size, 12);
+});
+
+test('each demo customer gets a different NDR, even when the feed has several pages', async () => {
+  const before = (await query('select count(*)::int as n from conversations')).rows[0].n;
+  await addDemoCustomers(before, 40);
+  const { rows } = await query('select count(*)::int as n, count(distinct ndr_id)::int as ndrs from conversations');
+  assert.deepEqual(rows[0], { n: before + 40, ndrs: before + 40 });
+});

@@ -9,7 +9,8 @@
 .topbar h1 { font-size: 16px; }
 .topbar button { margin-left: auto; }
 .metrics { display: grid; grid-template-columns: repeat(6, 1fr); font-variant-numeric: tabular-nums; background: var(--card); border-bottom: 1px solid var(--line); }
-.tile { height: 92px; padding: 12px 16px; border-right: 1px solid var(--line); }
+.part { display: inline-block; white-space: pre; } /* a narrow tile wraps between demo and real */
+.tile { height: 106px; padding: 12px 16px; border-right: 1px solid var(--line); }
 .tile .value { font-size: 24px; font-weight: 650; line-height: 1.25; }
 .panes { flex: 1; min-height: 0; display: grid; grid-template-columns: 340px minmax(0, 1fr) 290px; }
 .panes > * { min-height: 0; background: var(--card); }
@@ -85,8 +86,10 @@
 
 /* Phones: one thing at a time. The list, or the open conversation with a way back. */
 @media (max-width: 800px) {
-  .metrics { grid-template-columns: repeat(3, 1fr); }
-  .tile { height: 76px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tile { height: 92px; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  .tile dt { font-size: 12px; }
+  .tile .value { font-size: 17px; }
   .panes { display: block; }
   .list-pane { height: 100%; }
   .nothing-selected, .open .metrics, .open .list-pane { display: none; }

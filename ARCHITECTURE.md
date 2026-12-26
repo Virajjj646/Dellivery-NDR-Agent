@@ -48,7 +48,7 @@ erDiagram
 Every minute while someone is using the app, otherwise every 25 minutes: retry pending writes, send reminders or hand over to ops, read new NDRs, contact new customers.
 
 ## Demo mode
-With `DEMO_MODE=true`, `demo.js` replaces the full NDR feed. It takes one unused NDR at a time and sends scripted customer lines through `receiveCustomerMessage`, the same function a real customer uses. `conversations.demo_case` marks these chats, and the metrics leave them out. The contest test hooks are not affected.
+With `DEMO_MODE=true`, `demo.js` replaces the full NDR feed. It takes unused NDRs from the feed, 10 a minute up to 200 and then one at random times, and sends scripted customer lines through `receiveCustomerMessage`, the same function a real customer uses. `conversations.demo_case` marks these chats, and the metrics report demo and real separately. The contest test hooks are not affected.
 
 ## Trade-offs
 | Choice | Gain | Cost |
