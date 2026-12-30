@@ -1,5 +1,6 @@
 import { config } from './config.js';
 import { query } from './db.js';
+import { runSafely } from './errors.js';
 import { createTmsClient } from './tms/client.js';
 import { listPendingWrites } from './tms/writeback.js';
 import { runDemo } from './demo.js';
@@ -47,17 +48,10 @@ async function tick() {
   running = false;
 }
 
-// One failing job must not stop the others.
-async function runSafely(name, job) {
-  try {
-    await job();
-  } catch (error) {
-    console.error(`Job "${name}" failed:`, error.message);
-  }
-}
-
 export async function retryPendingWrites() {
-  for (const write of await listPendingWrites()) await retryWrite(write);
+  for (const write of await listPendingWrites()) {
+    await runSafely(`retry write ${write.id}`, () => retryWrite(write));
+  }
 }
 
 // The webhook sometimes drops events, so we always read every page of open NDRs.
@@ -76,7 +70,7 @@ export async function contactNewCustomers() {
   const { rows } = await query(
     `select id from conversations where contacted_at is null and status = 'active'
      order by attempted_at limit $1`, [CONTACTS_PER_RUN]);
-  for (const { id } of rows) await contactCustomer(id);
+  for (const { id } of rows) await runSafely(`contact ${id}`, () => contactCustomer(id));
 }
 
 // One reminder after a quiet period, then the ops desk after a second quiet period.
@@ -88,7 +82,7 @@ export async function followUpSilence() {
        and not exists (select 1 from tms_writes w where w.conversation_id = c.id and w.status = 'pending')`,
     [config.reminderAfterMinutes]);
   for (const { id, reminded_at } of rows) {
-    if (reminded_at) await handToOps(id, 'No reply after one reminder');
-    else await sendReminder(id);
+    await runSafely(`follow up ${id}`, () => (
+      reminded_at ? handToOps(id, 'No reply after one reminder') : sendReminder(id)));
   }
 }

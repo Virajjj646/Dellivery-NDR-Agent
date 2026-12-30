@@ -1,5 +1,6 @@
 import { config } from './config.js';
 import { query, addEvent } from './db.js';
+import { runSafely } from './errors.js';
 import { createTmsClient } from './tms/client.js';
 import { getAccountId, startConversation, receiveCustomerMessage } from './conversations.js';
 import { DEMO_CASES, linesFor } from './demoCases.js';
@@ -28,7 +29,7 @@ export async function sendNextLines() {
      from conversations c where c.demo_case is not null and c.status = 'active'`);
   for (const { id, demo_case, contacted_at, sent } of rows) {
     const line = linesFor(demo_case, contacted_at)[sent];
-    if (line) await receiveCustomerMessage(id, line);
+    if (line) await runSafely(`demo line ${id}`, () => receiveCustomerMessage(id, line));
   }
 }
 

@@ -5,3 +5,12 @@ export class HttpError extends Error {
     this.status = status;
   }
 }
+
+// Log a failure and carry on, so one failing job or chat does not stop the others.
+export async function runSafely(name, job) {
+  try {
+    await job();
+  } catch (error) {
+    console.error(`Job "${name}" failed:`, error.message);
+  }
+}

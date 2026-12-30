@@ -281,7 +281,9 @@ export function say(name, { conversation, state, language, now }) {
     done_slot: SLOT_NAMES[language][last?.payload.slot],
     address: [line1, landmark && `(${landmark})`, city, pincode].filter(Boolean).join(", ").replace(", (", " ("),
   };
-  return TEXT[name][language].replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
+  // The TMS may send a failure reason we have no question for. Then we just ask for a day.
+  const text = (TEXT[name] ?? TEXT.ask_day)[language];
+  return text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
 }
 
 export const greeting = (brand) => `greeting_${brandConfig(brand).tone}`;

@@ -214,3 +214,25 @@ test('no reminder and no hand-over if the customer replied after the job made it
   assert.equal(await count(), before);
   assert.equal((await query('select status from conversations where id = $1', [id])).rows[0].status, 'active');
 });
+
+test('an unknown failure reason still starts a chat, and the customer can book a day', async () => {
+  const { awb } = addNdr({ reason_code: 'CUSTOMER_UNAVAILABLE' });
+  const { status, body } = await start(awb);
+  assert.equal(status, 200);
+  assert.match(body.messages[0].text, /Which day should we deliver/);
+  const reply = await say(body.conversation_id, 'tomorrow evening');
+  assert.equal(reply.status, 200);
+  assert.match(reply.body.messages[0].text, /Delivery on|do not deliver on Sundays/);
+});
+
+test('one broken chat does not stop the reminders for the others', async () => {
+  const broken = (await start(addNdr().awb)).body.conversation_id;
+  const good = (await start(addNdr().awb)).body.conversation_id;
+  const goSilent = `update conversations set contacted_at = now() - interval '2 hours', language = $2 where id = $1`;
+  await query(goSilent, [broken, 'xx']); // a language we have no sentences for, so its reminder fails
+  await query(goSilent, [good, 'en']);
+
+  await followUpSilence();
+  const { rows } = await query('select id from conversations where id in ($1, $2) and reminded_at is not null', [broken, good]);
+  assert.deepEqual(rows, [{ id: good }]);
+});
